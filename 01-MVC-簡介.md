@@ -46,4 +46,4 @@ MVC為Model-View-Controller，是一種軟體工程的軟體設計樣式(Design 
 
 MVC的優缺點：https://ithelp.ithome.com.tw/articles/10202265
 
-書籍： ASP.NET MVC 4 開發實務
+書籍： ASP.NET MVC 4 開發實戰
