@@ -13,7 +13,7 @@ var 查詢變數 = from 範圍變數 in 資料來源
                select 序列元素;
 ```
 
-範例： 查詢後的資料
+範例一： 查詢後的資料
 
 ```C#
 List<int> numbers = new List<int>() { 1, 2, 3, 4, 5, 6 }; //資料來源
@@ -38,7 +38,7 @@ foreach(int num in query)         // 延後查詢：
 ```
 從執行結果可以看出，查詢出來的元素為Select後的元素，也就是num+1，而不是list中元素原本的值。
 
-範例： 自己定義取出的資料
+範例二： 自己定義取出的資料
 
 ```C#
 List<string> country = new List<string>() { "Taiwan", "Japan", "China" };
@@ -61,7 +61,7 @@ CHINA
 
 在Select後的序列元素也可以透過new的方式自己定義，上面的範例就是定義了Upper欄位，在執行時，用coun.Upper，就可以列出相對應的資料。
 
-範例： 將取出的資料作為list的索引值
+範例三： 將取出的資料作為list的索引值
 
 ```C#
 List<int> indexs = new List<int>() { 0, 1, 2, 3, 4 };
@@ -96,7 +96,7 @@ var 查詢變數 = from 範圍變數 in 資料來源
                select 序列元素;
 ```
 
-範例： 取得特定條件資料
+範例四： 取得特定條件資料
 
 ```C#
 List<int> scores = new List<int>() { 67, 75, 85, 90, 70, 56 };
@@ -116,7 +116,7 @@ foreach (var score in ScoreQuery)
 分數：85
 分數：90
 ```
-範例： 兩個條件的查詢
+範例五： 兩個條件的查詢
 
 ```C#
 List<int> MathScore = new List<int>() { 54, 60, 75, 94, 45, 68, 82 };
@@ -151,7 +151,7 @@ var 查詢變數 = from 範圍變數 in 資料來源
                select 序列元素;
 ```
 
-範例： 正序排列
+範例六： 正序排列
 ```C#
 List<int> EnglishScore = new List<int>() { 82, 89, 75, 67, 95, 84, 99 };
 
@@ -171,7 +171,7 @@ foreach (var englishscore in EnglishQuery)
 從小到大：
 75 82 84 89 95 99
 ```
-範例：反序排列
+範例七：反序排列
 ```C#
 List<int> ChineseScore = new List<int>() { 82, 89, 75, 67, 95, 84, 99 };
 
@@ -199,7 +199,7 @@ foreach (var chinesescore in ChineseQuery)
 var 查詢變數 = from 範圍變數 in 資料來源
                group 範圍變數 by 分組條件;
 ```
-範例：
+範例八：將資料分組
 ```C#
 List<string> Names = new List<string>() { "Jack", "Merry", "Allen", "Jason", "Alice" };
 
@@ -228,6 +228,82 @@ A
 ```
 使用gruop進行查詢時，因為會將資料進行分組，所以需要用兩層迴圈，第一層迴圈為分組的組名，`namegroup.Key`是用來取得組名的，第二層迴圈則是各個分組的資料。
 
+### LinQ to Lambda
+
+下列是由各個範例的LinQ查詢語法，轉換成Lambda形式的查詢語法。
+
+範例一：
+```C#
+//LinQ查詢：
+var query = from num in numbers
+            select num + 1;
+// Lambda：
+var query = numbers.Select(num => num + 1); 
+```
+範例二：
+```C#
+//LinQ查詢：
+var CountryQuery = from coun in country
+                   select new { Upper = coun.ToUpper() };
+// Lambda：
+var CountryQuery = country.Select(coun => new { Upper = coun.ToUpper() });
+```
+範例三：
+```C#
+//LinQ查詢：
+var IndexQuery = from index in indexs
+                 select digits[index];
+// Lambda：
+var IndexQuery = indexs.Select(index => digits[index]);
+```
+範例四：
+```C#
+//LinQ查詢：
+var ScoreQuery = from score in scores
+                 where score > 70
+                 select score;
+// Lambda：
+var ScoreQuery = scores.Where(score => score > 70); 
+```
+範例五：
+```C#
+//LinQ查詢：
+var MathQuery = from mathscore in MathScore
+                where mathscore >= 60 && mathscore <= 90
+                select mathscore;
+// Lambda：
+var MathQuery = MathScore.Where(mathscore => mathscore >= 60 && mathscore <= 90);  
+```
+範例六：
+```C#
+//LinQ查詢：
+var EnglishQuery = from englishscore in EnglishScore
+                   where englishscore > 70
+                   orderby englishscore ascending
+                   select englishscore;
+// Lambda：
+var EnglishQuery = EnglishScore.OrderBy(englishscore =>  englishscore)
+                   .Where(englishscore => englishscore > 70);
+```
+範例七：
+```C#
+//LinQ查詢：
+var ChineseQuery = from chinesescore in ChineseScore
+                   where chinesescore > 70
+                   orderby chinesescore descending
+                   select chinesescore;
+// Lambda：
+var ChineseQuery = ChineseScore.OrderByDescending(chinesescore => chinesescore)
+                   .Where(chinesescore => chinesescore > 70);
+```
+範例八：
+```C#
+//LinQ查詢：
+var NameQuery = from name in Names
+                group name by name.Substring(0, 1);
+// Lambda：
+var NameQuery = Names.GroupBy(name => name.Substring(0, 1)); 
+```
 
 ***
 ## 參考資料
@@ -235,3 +311,5 @@ A
 LINQ入門、簡介、初試身手： https://dotblogs.com.tw/mis2000lab/archive/2014/09/03/learning_linq_1_20140903.aspx
 
 所以什麼是LINQ?： https://ithelp.ithome.com.tw/articles/10194251
+
+LINQ中的Lambda表達式：https://jimmy0222.pixnet.net/blog/post/36945039
