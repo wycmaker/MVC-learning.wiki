@@ -42,7 +42,7 @@ MVC為Model-View-Controller，是一種軟體工程的軟體設計樣式(Design 
 
 * 建立C#物件導向程式設計概念
 
-* 建立ORM(Object-Relational Mapping)的概念，ex: LinQ、Entity Framework、ADO.NET
+* 建立ORM(Object-Relational Mapping)的概念，ex: LINQ、Entity Framework、ADO.NET
 
 * 資料庫相關概念(SQL等關聯式資料庫)
 
