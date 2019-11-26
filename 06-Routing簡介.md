@@ -3,19 +3,19 @@
 與以往ASP.NET Web Form的網址是對應到實體檔案的位置不同，ASP.NET MVC是透過Routing(網址路由)來比對HTTP請求傳回的網址，進而轉向對應的Controller與Action，Routing的定義是放在`/APP_Start/RoutingConfig.cs`中。
 
 ```C#
-    public class RouteConfig
+public class RouteConfig
+{
+    public static void RegisterRoutes(RouteCollection routes)
     {
-        public static void RegisterRoutes(RouteCollection routes)
-        {
-            routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
+        routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
 
-            routes.MapRoute(
-                name: "Default",
-                url: "{controller}/{action}/{id}",
-                defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional }
-            );
-        }
+        routes.MapRoute(
+            name: "Default",
+            url: "{controller}/{action}/{id}",
+            defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional }
+        );
     }
+}
 ```
 
 * IgnoreRoute: 定義`*.axd`格式的網址將不會由ASP.NET MVC 的Routing來處理，在網址比對時，若在IgnoreRoute這條規則比對成功，則不會進行MapRoute的比對。
