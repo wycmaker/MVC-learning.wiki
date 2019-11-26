@@ -68,5 +68,15 @@
 
 ## Routing條件約束
 
-除了MapRoute中原本就有的三個參數，我們可以加入第四個參數constrains來進行路由的條件約束，例如：在MapRoute中加入`constrains: new { 
- id = @"\d+" }`，代表路由的id必須全部是數字才行
+除了MapRoute中原本就有的三個參數，我們可以加入第四個參數constrains來進行路由的條件約束
+例如：在MapRoute中加入`constrains:`
+
+```C#
+routes.MapRoute(
+    name: "Default",
+    url: "{controller}/{action}/{id}",
+    defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional },
+    constraints: new { id = @"\d+"}
+);
+```
+代表路由的id必須全部是數字才行，假如id不是全為數字，代表沒有通過條件約束，所以就算前面的條件比對成功，這次的比對依舊是失敗的。
