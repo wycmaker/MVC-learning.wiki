@@ -76,7 +76,16 @@ routes.MapRoute(
     name: "Default",
     url: "{controller}/{action}/{id}",
     defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional },
-    constraints: new { id = @"\d+"}
+    constraints: new { action = @"\d+"}
 );
 ```
-代表路由的id必須全部是數字才行，假如id不是全為數字，代表沒有通過條件約束，所以就算前面的條件比對成功，這次的比對依舊是失敗的。
+代表路由的action必須全部是數字才行，假如action不是全為數字，代表沒有通過條件約束，所以就算前面的條件比對成功，這次的比對依舊是失敗的。
+
+
+***
+
+### 參考資料
+
+書籍：ASP.NET MVC 4 開發實戰
+
+書籍：一次就懂 ASP.NET MVC 5.x 網站開發：Web應用的經典實務範例解析(Visual C# )
