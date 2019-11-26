@@ -1,6 +1,6 @@
 ## 介紹
 
-LinQ(Language Integrated Query)，中文為語言集成查詢，在還沒有LinQ之前，我們讀取資料必須自行撰寫XML、SQL等查詢，但C#無法辨識這些語法，所以在除錯上必須由程式設計人員自行手動除錯；有了LinQ之後，除了可以使用Visual Studio提供的語法提示，也可以在撰寫程式時，同步對錯誤的語法進行偵錯，減少尋找錯誤的時間。
+LINQ(Language Integrated Query)，中文為語言集成查詢，在還沒有LINQ之前，我們讀取資料必須自行撰寫XML、SQL等查詢，但C#無法辨識這些語法，所以在除錯上必須由程式設計人員自行手動除錯；有了LINQ之後，除了可以使用Visual Studio提供的語法提示，也可以在撰寫程式時，同步對錯誤的語法進行偵錯，減少尋找錯誤的時間。
 
 ## 簡易入門
 
@@ -228,13 +228,13 @@ A
 ```
 使用gruop進行查詢時，因為會將資料進行分組，所以需要用兩層迴圈，第一層迴圈為分組的組名，`namegroup.Key`是用來取得組名的，第二層迴圈則是各個分組的資料。
 
-### LinQ to Lambda
+### LINQ to Lambda
 
-下列是由各個範例的LinQ查詢語法，轉換成Lambda形式的查詢語法。
+下列是由各個範例的LINQ查詢語法，轉換成Lambda形式的查詢語法。
 
 範例一：
 ```C#
-//LinQ查詢：
+//LINQ查詢：
 var query = from num in numbers
             select num + 1;
 // Lambda：
@@ -242,7 +242,7 @@ var query = numbers.Select(num => num + 1);
 ```
 範例二：
 ```C#
-//LinQ查詢：
+//LINQ查詢：
 var CountryQuery = from coun in country
                    select new { Upper = coun.ToUpper() };
 // Lambda：
@@ -250,7 +250,7 @@ var CountryQuery = country.Select(coun => new { Upper = coun.ToUpper() });
 ```
 範例三：
 ```C#
-//LinQ查詢：
+//LINQ查詢：
 var IndexQuery = from index in indexs
                  select digits[index];
 // Lambda：
@@ -258,7 +258,7 @@ var IndexQuery = indexs.Select(index => digits[index]);
 ```
 範例四：
 ```C#
-//LinQ查詢：
+//LINQ查詢：
 var ScoreQuery = from score in scores
                  where score > 70
                  select score;
@@ -267,7 +267,7 @@ var ScoreQuery = scores.Where(score => score > 70);
 ```
 範例五：
 ```C#
-//LinQ查詢：
+//LINQ查詢：
 var MathQuery = from mathscore in MathScore
                 where mathscore >= 60 && mathscore <= 90
                 select mathscore;
@@ -276,7 +276,7 @@ var MathQuery = MathScore.Where(mathscore => mathscore >= 60 && mathscore <= 90)
 ```
 範例六：
 ```C#
-//LinQ查詢：
+//LINQ查詢：
 var EnglishQuery = from englishscore in EnglishScore
                    where englishscore > 70
                    orderby englishscore ascending
@@ -287,7 +287,7 @@ var EnglishQuery = EnglishScore.OrderBy(englishscore =>  englishscore)
 ```
 範例七：
 ```C#
-//LinQ查詢：
+//LINQ查詢：
 var ChineseQuery = from chinesescore in ChineseScore
                    where chinesescore > 70
                    orderby chinesescore descending
@@ -298,7 +298,7 @@ var ChineseQuery = ChineseScore.OrderByDescending(chinesescore => chinesescore)
 ```
 範例八：
 ```C#
-//LinQ查詢：
+//LINQ查詢：
 var NameQuery = from name in Names
                 group name by name.Substring(0, 1);
 // Lambda：
