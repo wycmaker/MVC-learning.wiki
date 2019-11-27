@@ -88,3 +88,114 @@ public class GuestBook
 
 ## Code First 資料模型屬性
 
+注意： 需引用命名空間
+
+```C#
+using System.ComponentModel.DataAnnotations;//一般屬性
+using System.ComponentModel.DataAnnotations.Schema;//設定資料表名稱必須
+```
+
+下列是Code First 資料模型常用的屬性：
+
+1. `Table`：Code First在將類別轉換成資料庫時，如果沒有特別設定名稱，資料表的名稱會與類別相同，若要使用自訂的資料表名稱，則可以使用`Table`屬性
+
+```C#
+    [Table("MyGuestbook")]
+    public class GuestBook
+    {
+        public int id { get; set; }
+        public string name { get; set; }
+        public string content { get; set; }
+    }
+```
+
+2. `Key`：被用來宣告資料表的主索引鍵，資料表的預設主索引鍵名稱是`Id`，若類別內沒有`Id`屬性，又沒有設定主索引鍵的話，在自動建立資料表的時候會發生錯誤
+
+```C#
+    [Table("MyGuestbook")]
+    public class GuestBook
+    {
+        [Key]
+        public int id { get; set; }
+        public string name { get; set; }
+        public string content { get; set; }
+    }
+```
+
+3. `Required`：宣告資料表中的必填欄位，等同於在建立資料表定義時，將欄位設定為NOT NULL，若要定義允許NULL的欄位，可以在屬性的型別後加上`?`
+
+```C#
+    [Table("MyGuestbook")]
+    public class GuestBook
+    {
+        [Key]
+        [Required]
+        public int id { get; set; }
+        [Required]
+        public string name { get; set; }
+        [Required]
+        public string content { get; set; }
+        public DateTime? created_time { get; set; }
+    }
+```
+
+4. `MaxLength`：類別中的string屬性可以透過`MaxLength`來限定字串的長度
+
+```C#
+    [Table("MyGuestbook")]
+    public class GuestBook
+    {
+        [Key]
+        [Required]
+        public int id { get; set; }
+        [Required]
+        [MaxLength(20)]
+        public string name { get; set; }
+        [Required]
+        [MaxLength(200)]
+        public string content { get; set; }
+        public DateTime? created_time { get; set; }
+    }
+```
+
+5. `NotMapped`：如果類別中有屬性不想被一起建立在資料表中，可以使用`NotMapped`屬性
+
+```C#
+    [Table("MyGuestbook")]
+    public class GuestBook
+    {
+        [Key]
+        [Required]
+        public int id { get; set; }
+        [Required]
+        [MaxLength(20)]
+        public string name { get; set; }
+        [Required]
+        [MaxLength(200)]
+        public string content { get; set; }
+        public DateTime? created_time { get; set; }
+        [NotMapped]
+        public string board { get; set; }
+    }
+```
+
+結果：
+
+![](https://drive.google.com/uc?export=view&id=17FkdL55hF6wBY8a1eEel3ViyWLEbBTzV)
+
+設定關聯性：
+
+```C#
+public ICollection<類別名稱> 欄位名稱 { get; set; }
+```
+
+關於Code First的資料模型屬性還有許多沒有用到的，可以根據類別的需求，自行增加或減少，這裡只做簡單的介紹。
+
+
+***
+
+### 參考資料
+
+書籍：ASP.NET MVC 4 開發實戰
+
+書籍：一次就懂 ASP.NET MVC 5.x 網站開發：Web應用的經典實務範例解析(Visual C# )
