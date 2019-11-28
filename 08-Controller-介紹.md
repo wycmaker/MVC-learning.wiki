@@ -88,5 +88,209 @@ public ActionResult Details(int? id)
 
 ## ActionResult介紹
 
-ActionResult是Action方法回傳的型別，回傳資料時，只會回傳需要的資訊，不包刮執行的結果，ActionResult包含許多衍生型別
+ActionResult是Action方法回傳的型別，回傳資料時，只會回傳需要的資訊，不包刮執行的結果，ActionResult包含許多衍生型別，以下逐一做介紹。
 
+1. `ContentResult`： 可以用來回傳文字內容，可以定義文字內容、內容類型與編碼
+
+```C#
+//回傳純文字內容
+public ContentResult Hello()
+{
+    return Content("Hello World!");
+}
+//另外的寫法1：
+public ActionResult Hello()
+{
+    return Content("Hello World!");
+}
+//另外的寫法2：
+public string Hello()
+{
+    return "Hello World!";
+}
+//回傳Html
+//Content(Content, Content-Type, Encoding)
+public ContentResult H1Content()
+{
+    return Content("<h1>Hello</h1>", "text/html", System.Text.Encoding.UTF8);
+}
+```
+
+2. `EmptyResult`：當Action方法沒有要回傳的資訊時，可以使用EmptyResult作為方法的型別
+
+```C#
+public EmptyResult Count()
+{
+    return null;
+}
+//另外的寫法1：
+public ActionResult Count()
+{
+    return new EmptyResult();
+}
+//另外的寫法2：
+public void Count()
+{
+    return;
+}
+```
+
+3. `RedirectResult`：作用是重新導向連結，等同於`Response.Redirect`，可以進行同專案下的頁面跳轉，也可以跳轉到不同專案或外部網站，使用`Redirect`方法是採用Http 302暫時轉向，如果要採用Http 301永久轉向可以使用``
+
+```C#
+// Http 302暫時轉向
+public RedirectResult GoToHello()
+{
+    return Redirect("/GuestBooks/Hello");
+}
+// Http 301永久轉向
+public RedirectResult GoToPermanent()
+{
+    return RedirectPermanent("/GuestBooks/Hello");
+}
+// 轉向外部網站
+public RedirectResult GoToHello()
+{
+    return Redirect("https://www.youtube.com/");
+}
+```
+
+4. `RedirectToRouteResult`：作用也是重新導向連結，不過僅限於同專案下的轉向，有Http 302暫時轉向的`RedirectToAction`與`RedirectToRoute`方法，以及Http 302永久轉向的`RedirectToActionPermanent`與`RedirectToRoutePermanent`方法
+
+```C#
+// RedirectToAction
+public RedirectToRouteResult GoToHello ()
+{
+    return RedirectToAction("Hello", "GuestBooks");
+}
+// RedirectToActionPermanent
+public RedirectToRouteResult GoToPermanent()
+{
+    return RedirectToActionPermanent("Hello", "GuestBooks");
+}
+// RedirectToRoute
+public RedirectToRouteResult Route()
+{
+    return RedirectToRoute(new { controller = "GuestBooks", action = "Hello" });
+}
+// RedirectToRoutePermanent
+public RedirectToRouteResult RoutePermanent()
+{
+    return RedirectToRoutePermanent(new { controller = "GuestBooks", action = "Hello" });
+}
+```
+
+5. `ViewResult`：回傳指定的View頁面
+
+```C#
+// 套用Show.schtml
+public ViewResult Show()
+{
+    return View();
+}
+// 設定套用得主板頁面名稱
+// View(檢視頁面, 主板頁面)
+public ViewResult Show()
+{
+    return View("Show", "_Layout2");
+}
+```
+
+6. `PartViewResult`：回傳指定的View頁面，但不會套用主板頁面，可以透過AJAX將當前頁面的某些區塊做更換
+
+```C#
+public PartialViewResult ShowPartial()
+{
+    return PartialView();
+}
+```
+
+7. `HttpUnauthorizeResult`：回傳一個拒絕存取的錯誤，等於發送一個Http 401的錯誤狀態
+
+```C#
+public HttpUnauthorizedResult Error()
+{
+    return new HttpUnauthorizedResult();
+}
+```
+
+![](https://drive.google.com/uc?export=view&id=1D_5h7YdAlU3oeszyVzS4MilYxF-UKRwm)
+
+8. `HttpNotFoundResult`：回傳一個Http 404的錯誤狀態
+
+```C#
+public HttpNotFoundResult NotFound()
+{
+    return HttpNotFound("Page Not Exist!");
+}
+```
+
+![](https://drive.google.com/uc?export=view&id=1xWa5JOZ9f6WIcjWeQsC_ZVrrtG7u3Ic-)
+
+若要使用其他的Http狀態碼，可以使用`HttpStatusCodeResult`
+```C#
+public HttpStatusCodeResult StatusCode()
+{
+    return new HttpStatusCodeResult(201, "測試成功!");
+}
+```
+
+9. `JavaScriptResult`： 跟ContentResult一樣回傳文字內容，只是回傳的是JavaScript程式碼，Conttent-Type為`application/x-javascript`
+
+```C#
+public JavaScriptResult AlertBox()
+{
+    string js = @"document.getElementById('test').innerText = '測試成功!'";
+    return JavaScript(js);
+}
+```
+
+10. `JsonResult`： 回傳一個JSON物件
+
+```C#
+public JsonResult Json()
+{
+    var result = new
+    {
+        id = 1,
+        name = "jack"
+    };
+    return Json(result, JsonRequestBehavior.AllowGet);
+}
+```
+
+11. `FilePathResult`：繼承自FileResult，會根據檔案路徑回傳一個檔案內容
+
+```C#
+public FilePathResult FilePath()
+{
+    var path = Server.MapPath("~/Images/ASP9.png");
+    return File(path, "image/png");
+}
+```
+
+12. `FileContentResult`：繼承自FileResult，會用二進位資料的方式傳回一個檔案內容，可以透過File方法進行檔案的下載
+
+```C#
+public FileContentResult FileContent()
+{
+    byte[] data = System.Text.Encoding.UTF8.GetBytes("範例");
+    // File方法的第三個參數，產生可以下載的檔案
+    return File(data, "text/plain", "example.txt");
+}
+```
+
+13. `FileStreamResult`：繼承自FileResult，會用stream的方式傳回一個檔案內容
+
+```C#
+public FileStreamResult FileStream()
+{
+    var path = Server.MapPath("~/Images/ASP9.png");
+    var filestream = new System.IO.FileStream(path, System.IO.FileMode.Open);
+    return File(filestream, "image/png", "範例.png");
+}
+```
+
+上面的所有Result型別，都是ActionReault的衍生型別，所以在宣告Action方法的時候，宣告為ActionResult型別，可以利用各種不同的Result進行處理，不會侷限在同一個Result型別下
+
+## ViewData、ViewBag、TempData
