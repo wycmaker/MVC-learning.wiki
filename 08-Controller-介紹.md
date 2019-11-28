@@ -18,7 +18,7 @@ Controller為一個類別，其中包含許多Method，如果Method設為公開�
 
 ## Controller的執行過程
 
-![](https://drive.google.com/uc?export=view&id=1d6PBFOLgFkViDcKUuiPpj_sYRUa3-4Zg)
+![](https://drive.google.com/uc?export=view&id=1-rwTFBhTVq2mvSJY0ZDZNUIgEUu9mk_M)
 
 ## Action選取器
 
