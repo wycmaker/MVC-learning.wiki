@@ -294,3 +294,139 @@ public FileStreamResult FileStream()
 上面的所有Result型別，都是ActionReault的衍生型別，所以在宣告Action方法的時候，宣告為ActionResult型別，可以利用各種不同的Result進行處理，不會侷限在同一個Result型別下
 
 ## ViewData、ViewBag、TempData
+
+* `ViewData`：為字典型別，資料只存在一次Http請求中，也就是只能對一個Action起作用，導向頁面後`ViewData`中的資料就會清空。此外，`ViewData`有Model屬性，可以將Controller取得的Model資料傳給View，在View先用`@model`宣告頁面用的資料模型型別，在用`@Model`取得需要的屬性
+
+Controller：
+```C#
+// 普通用法：
+ViewData["Message"] = "ViewData test!";
+// ViewData.Model：
+var data = db.GetMessages();
+ViewData.Model = data;
+return View();
+```
+View：
+```HTML
+// 普通用法：
+<h1>@ViewData["Message"]</h1>
+// ViewData.Model：
+@model MessageBoard.Models.Message
+<h3>@Model.Title</h3>
+```
+
+* `ViewBag`：與`ViewData`類似，型別為動態型別，使用時不需進行型別轉換
+
+Controller：
+
+```C#
+ViewBag.Message = "Hello";
+```
+
+View：
+
+```HTML
+<h1>@ViewBag.Message</h1>
+```
+
+注意：若是`ViewData`與`ViewBag`同時使用，必須注意命名，若使用相同名稱，後面的資料會覆蓋掉前面的資料
+
+Controller：
+```C#
+// 將ViewData與ViewBag都設為Message：
+ViewData["Message"] = "ViewData test!";
+ViewBag.Message = "Hello";
+```
+
+View：
+
+```HTML
+<h1>@ViewData["Message"]</h1>
+<h1>@ViewBag.Message</h1>
+<h1>@ViewData["Message"]</h1>
+```
+
+結果：因為`ViewBag.Message`設為`Hello`，一併影響到`ViewData["Message"]`的值，所以顯示出來都是`Hello`
+
+![](https://drive.google.com/uc?export=view&id=18TVLCosq--uaYcO9cFAZJjmbvnzl9xlm)
+
+* `TempData`：與`ViewData`一樣都是字典型別，為`TempDataDictionary`型別，資料暫存在Session中，所以不僅限於同個Action的傳送，可以做到跨Action的資料傳送，一樣只能維持一個Http請求
+
+Controller：
+
+```C#
+public ActionResult Index()
+{
+    ViewData["Message"] = TempData["Message"];
+    var data = db.GetMessages();
+    ViewData.Model = data;
+    return View();
+}
+
+public ActionResult TempTest()
+{
+    TempData["Message"] = "Temp Test!";
+    return RedirectToAction("Index");
+}
+```
+
+View：
+
+```HTML
+<h1>@ViewData["Message"]</h1>
+@Html.ActionLink("TempTest", "TempTest")
+```
+
+結果： 第一次進入頁面因為沒有設定`TempData`所以不會顯示字串，按下連結經過`RedirectToAction`之後，就可以看到字串了
+
+第一次進入：
+
+![](https://drive.google.com/uc?export=view&id=1qfv-8WUSFc9i250_qY0qThXuV47sxOVP)
+
+第二次進入：
+
+![](https://drive.google.com/uc?export=view&id=18BGdBaKLy0_Jj03rZlwRC-DApiMDWG0u)
+
+## 模型繫結
+
+不同於傳統ASP.NET採用`Resquest.Form()`取得資料，在ASP.NET MVC中會使用模型繫結(Model Binding)來取得資料，大部分的資料型態都能處理，如果有特殊需求，也可以自己實作繼承`IModelBinger`介面的類別
+
+###　簡單的模型繫結 — 表單範例
+
+Controller： 宣告一個參數，將它放入`ViewBag.Content`中
+
+```C#
+public ActionResult ModelBind(string content)
+{
+    ViewBag.Content = content;
+    return View();
+}
+```
+
+View：表單送出後，name為content的輸入框的值，會做為Controller的Action的參數
+
+```HTML
+<form action="/GuestBooks/ModelBind" method="post">
+    <div>
+        輸入內容：<input type="text" name="content" />
+    </div>
+    <div>
+        <input type="submit" value="送出" />
+    </div>
+</form>
+<div>
+    <p>你的輸入為：@ViewBag.Content</p>
+</div>
+```
+
+結果：
+
+![](https://drive.google.com/uc?export=view&id=1q3onc2EqQ-2hS6-eyZIVXCMYkhHY4HiJ)
+
+送出表單後
+
+![](https://drive.google.com/uc?export=view&id=12YcXwi7EU7olJiiG9VA_JjzhNeQHJk3B)
+
+### 複雜的資料模型繫結 — 表單範例
+
+如果表單的輸入欄位不只一個，除了可以使用多個參數外，也可以自己定義一個類別，用來當作表單資料的接收
