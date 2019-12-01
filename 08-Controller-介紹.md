@@ -430,3 +430,267 @@ View：表單送出後，name為content的輸入框的值，會做為Controller�
 ### 複雜的資料模型繫結 — 表單範例
 
 如果表單的輸入欄位不只一個，除了可以使用多個參數外，也可以自己定義一個類別，用來當作表單資料的接收
+
+Model：
+
+```C#
+public class FormModel
+{
+    public string Content { get; set; }
+    public string Username { get; set; }
+}
+```
+
+Controller：
+
+```C#
+public ActionResult FormTest( FormModel form)
+{
+    ViewBag.Content = form.Content;
+    ViewBag.Name = form.Username;
+    return View();
+}
+```
+
+View：
+
+```HTML
+<h2>FormModel</h2>
+
+<form action="/Form/FormTest" method="post">
+    <div>
+        內容：<input type="text" name="content" />
+    </div>
+    <div>
+        發言者：<input type="text" name="username" />
+    </div>
+    <input type="submit" value="發言" />
+</form>
+
+<h1>留言</h1>
+<p>留言內容：@ViewBag.Content</p>
+<p>By @ViewBag.Name</p>
+```
+
+結果：
+
+![](https://drive.google.com/uc?export=view&id=1ebwivXruu_LYcuc5wizTxxSezR8-z02U)
+
+按下留言：
+
+![](https://drive.google.com/uc?export=view&id=18M4-O2ORGY-BcsaIn0deQtcyDBXKdZEk)
+
+### 判斷模型驗證的結果
+
+如果我們在Model類別的設計上有加入資料的驗證，ASP.NET MVC在進行資料繫結的過程，會一起處理Model的資料驗證工作，當Controller完成資料繫結後，會得到`ModelState`物件，可以透過`ModelState.IsValid`的狀態判斷輸入的資料是否有通過驗證，透過上一個範例來說明`ModelState.IsValid`的用法
+
+Model：
+
+```C#
+public class FormModel
+{
+    [Required]
+    public string Content { get; set; }
+    [Required]
+    public string Username { get; set; }
+}
+```
+
+Controller：
+
+```C#
+public ActionResult FormTest( FormModel form)
+{
+    if (!ModelState.IsValid)
+    {
+        ViewBag.Message = "未通過驗證";
+        return View();
+    }
+    else
+    {
+        ViewBag.Message = "通過驗證";
+        ViewBag.Content = form.Content;
+        ViewBag.Name = form.Username;
+        return View();
+    }
+}
+```
+
+View：
+
+```HTML
+<h2>FormModel</h2>
+
+<form action="/Form/FormTest" method="post">
+    <div>
+        內容：<input type="text" name="content" />
+    </div>
+    <div>
+        發言者：<input type="text" name="username" />
+    </div>
+    <input type="submit" value="發言" />
+</form>
+
+<h1>留言</h1>
+<p>驗證狀態：@ViewBag.Message</p>
+<p>留言內容：@ViewBag.Content</p>
+<p>By @ViewBag.Name</p>
+```
+
+結果：
+
+![](https://drive.google.com/uc?export=view&id=1AWGea9NIXL92oHPUlUk1l-sdPRDT0jRB)
+
+送出留言：
+
+![](https://drive.google.com/uc?export=view&id=1-kls7C27is4Sopp0CpHrpb-4xxTjlX9k)
+
+### ModelState的其他使用方法
+
+* `ModelState.Count`：可以取得資料繫結過程中驗證的屬性數量
+
+* 取得錯誤訊息：可以使用`ModelError`類別中的`ErrorMessage`與`Exception`屬性
+
+* `ModelState.AddModelError()`：可以自行增加驗證失敗的訊息
+
+* `ModelState.Clear()`：如果不希望將ModelState的驗證訊息傳到View，可以使用這個方法清空資料繫結的狀態
+
+### 利用Bind限制模型屬性
+
+當類別定義的屬性有很多時，有些屬性不適合在當下做更改，這時候可以用Bind來限制需要驗證的屬性，或是過濾不需要驗證的屬性
+
+* `Exclude`：使用`Bind[Exclude = "屬性名稱"]`可以過濾不需要驗證的屬性
+
+* `Include`：使用`Bind[Include = "屬性名稱"]`可以指定只有那些屬性需要通過驗證
+
+### `UpdateModel`與`TryUpdateModel`
+
+`UpdateModel`可以將表單定義的輸入欄位自動對應至Model的屬性，也可以自己定義那些欄位需要或不需要進行驗證，在Model有許多欄位時會比較方便，可以減少Action的複雜度，但是當驗證失敗的時候，`UpdateModel`方法會產生例外狀況，所以通常會使用`TryUpdateModel`產生的布林值性行if判斷的處理
+
+```C#
+public ActionResult FormTest(FormModel form)
+{
+    if(!TryUpdateModel<FormModel> (form))
+    {
+        ViewBag.Message = "未通過驗證";
+        return View();
+    }
+    else
+    {
+        form.CreateTime = DateTime.Now;
+        ViewBag.Message = "通過驗證";
+        ViewBag.Content = form.Content;
+        ViewBag.Name = form.Username;
+        ViewBag.Time = form.CreateTime;
+        return View();
+    }
+}
+```
+
+## Action過濾器屬性
+
+在ASP.NET MVC 中，提供了Action過濾器，可以附加在特定的Action上，或是特定Controller的所有Action上，讓開發者在執行Action之前或之後，可以定義一些邏輯或意外狀況的處理，過濾器的使用方式有三種
+
+1. 在`App_Start`中定義全域使用的過濾器
+
+2. 在Action或Controller開頭加上過濾器屬性
+
+3. 藉由Controller實作的`IActionFilter`介面，透過覆寫Controller中的方法來加上過濾器
+
+### `Authorization Filters`
+
+在Action執行前，被用來進行身分的驗證或檢查，底下有許多個不同的屬性可以互相作用
+
+* Authorize屬性：如果沒有附加其他條件，可以進行簡單的登入過濾，讓某些Controller或Action必須登入才可以使用，加上Users可以限制哪些使用者可以進入，加上Roles可以限制些角色可以使用
+
+```C#
+// 用法說明：
+// 簡單的登入過濾，在FormController底下的所有Action都必須登入才能使用
+[Authorize]
+public class FormController : Controller
+// 只有使用者是Jack或Merry才會執行
+[Authorize(Users = "Jack,Merry")]
+public ActionResult Edit(int id)
+{
+    return View();
+}
+// 使用者的角色是Admin才會執行
+[Authorize(Roles = "Admin")]
+public ActionResult Change()
+{
+    return View();
+}
+```
+
+* AllowAnonymous屬性：通常與Authorize屬性進行搭配，可以在定義了Authorize屬性的Controller的特定Action使用，讓特定的Action可以不用登入就能執行該Action
+
+```C#
+// 不用登入就可以檢視Index頁面
+[AllowAnonymous]
+public ActionResult Index()
+{
+    return View();
+}
+```
+
+* ChildActionOnly屬性：只能進行Child Action的呼叫，通常被用來嵌入在HTML裡的部分檢視，ChildAction的呼叫是透過View中的HtmlHelper類別中的Action或RenderAction方法來呼叫
+
+```C#
+// 只能被當成Child Action呼叫
+[ChildActionOnly]
+public ActionResult ChangeMessage()
+{
+    return PartialView();
+}
+```
+
+* RequireHttps屬性：使Action強制使用Https的方式傳送，原本是使用Http的方式，也會被轉為Https的方式重新傳送
+
+```C#
+[RequireHttps]
+public ActionResult Login()
+{
+    return View();
+}
+```
+
+* ValidateAntiForgeryToken屬性：用來驗證來源的網站是否相同，可以避免駭客進行跨網站的請求偽造，在View中必須使用`@Html.AntiForgeryToken()`產生防偽的隱藏欄位
+
+* ValidateInput屬性：ASP.NET預設會驗證表單內輸入的資料，阻擋惡意的程式碼或是HTML標籤，所以當輸入必須擁有HTML標籤的時候，可以透過這個屬性來關閉此項驗證
+
+```C#
+[ValidateInput(false)]
+public ActionResult Create(string content)
+{
+    return Content(content);
+}
+```
+
+### `Action Filters`
+
+是在Action執行的前後進行額外的處理，有`OnActionExecuting`與`OnActionExecuted`兩個事件
+
+* AsyncTimeout屬性：用來設定非同步Action方法的逾期時間，預設為45秒
+
+* NoAsyncTimeout屬性：讓非同步Action方法的逾期時間為無限大
+
+### `Result Filters`
+
+有`OnResultExcuting`與`OnResultExecuted`兩個事件，在ActionResult執行的前後還未回傳客戶端時，可以進行一些邏輯判斷或是修改輸出的結果
+
+* OutputCache屬性：用來實作ASP.NET MVC的快取機制，可以透過Duration屬性設定取得快取的時間長短
+
+### `Exception Filters`
+
+於程式執行階段發生例外狀況之後，替例外狀況進行的處裡，通常被用來進行錯誤的記錄或是錯誤發生時的頁面導向
+
+* HandleError屬性：在程式執行階段發生例外狀況時，就會顯示錯誤檢視
+
+
+***
+
+### 參考資料
+
+書籍：ASP.NET MVC 4 開發實戰
+
+書籍：一次就懂 ASP.NET MVC 5.x 網站開發：Web應用的經典實務範例解析(Visual C# )
