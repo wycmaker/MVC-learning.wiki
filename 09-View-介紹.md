@@ -342,9 +342,78 @@ View引用：
 }
 ```
 
-### 部分檢視
-
-
 ## URL輔助方法
 
+URL輔助方法的用途是幫開發者產生url網址，與`Html.ActionLink`或`Html.RouteLink`產生`<a>`標籤不同，URL輔助方法只產生url網址，主要用法有以下四種
+
+1. `Action`：輸出對應的Controller Action的url，有許多的多載可以使用
+
+2. `RouteUrl`：根據定義好的`MapRoute`的路由，經過比對後輸出url
+
+3. `Content`：將需要的檔案的相對路徑，轉換成絕對路徑輸出
+
+4. `Encode`：可以將內容經過HTML字元編碼後，輸出url
+
+使用範例：
+
+```C#
+// Url.Action
+@Url.Action("Index") <br />
+@Url.Action("Index", "Home") <br />
+@Url.Action("Index", "Home", new { content = "Test"}) <br />
+
+// Url.RouteUrl
+@Url.RouteUrl(new { Controller = "Home", Action = "Index", Id = 5}) <br />
+
+// Url.Content
+@Url.Content("~/Images/MVC.png") <br />
+
+// Url.Encode
+@Url.Action("Introduction", "Home", new { content = Url.Encode("你好")}) <br />
+
+```
+
+結果：
+
+![](https://drive.google.com/uc?export=view&id=1CiP2FPKMtxiltzwMU30E8DODPzhG7hAE)
+
 ## AJAX輔助方法
+
+AJAX輔助方法可以幫助開發者快速建立AJAX的功能，下面介紹AJAX的超連結用法
+
+### AJAX超連結
+
+Controller：
+
+```C#
+public ActionResult GetTimeNow()
+{
+    string time = Convert.ToString(DateTime.Now);
+    return Content(time);
+}
+```
+
+View：
+
+```C#
+// 必須引入此檔案才可以使用
+@section scripts {
+    <script src="~/Scripts/jquery.unobtrusive-ajax.js"></script>
+}
+
+@Ajax.ActionLink("取得時間", "GetTimeNow", new AjaxOptions { UpdateTargetId = "time" })
+
+
+<p>現在時間：<label id="time"></label></p>
+```
+
+除了上述介紹的View當中的各種Razor用法外，還有許多用法沒有介紹到，這邊只是做個簡單的介紹，使用一些比較常用到的元素，如果有其他疑問可以找相關書籍或使用Google查詢
+
+
+***
+
+### 參考資料
+
+書籍：ASP.NET MVC 4 開發實戰
+
+書籍：一次就懂 ASP.NET MVC 5.x 網站開發：Web應用的經典實務範例解析(Visual C# )
